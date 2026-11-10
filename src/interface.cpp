@@ -2,21 +2,39 @@
 #include "errors.h"
 #include <sstream>
 
-Interface::Interface() : desc("Allowed options") {
+Interface::Interface() : desc("Параметры:") {
     desc.add_options()
-        ("help,h", "Show help")
-        ("address,a", po::value<std::string>(&params.address)->required(), "Server address (required)")
-        ("port,p",    po::value<uint16_t>(&params.port)->default_value(33333), "Server port (default 33333)")
-        ("input,i",   po::value<std::string>(&params.inputFile)->required(), "Input data file (required)")
-        ("output,o",  po::value<std::string>(&params.outputFile)->required(), "Output results file (required)")
-        ("config,c",  po::value<std::string>(&params.configFile)->default_value("~/.config/vclient.conf"), "Auth config file");
+        ("address,a", po::value<std::string>(&params.address)->required(), 
+            "адрес сервера (обязательный)")
+        ("port,p", po::value<uint16_t>(&params.port)->default_value(33333), 
+            "порт (по умолчанию 33333)")
+        ("input,i", po::value<std::string>(&params.inputFile)->required(), 
+            "файл исходных данных (обязательный)")
+        ("output,o", po::value<std::string>(&params.outputFile)->required(), 
+            "файл результатов (обязательный)")
+        ("config,c", po::value<std::string>(&params.configFile)
+            ->default_value("~/.config/vclient.conf"), 
+            "файл LOGIN:PASSWORD (по умолчанию ~/.config/vclient.conf)")
+        ("help,h", "справка");
 }
 
 bool Interface::Parser(int argc, const char** argv) {
     if (argc <= 1) return false;
-    po::store(po::parse_command_line(argc, argv, desc), vm);
+    
+    try {
+        po::store(po::parse_command_line(argc, argv, desc), vm);
+    } catch (const po::error& e) {
+        throw InterfaceError(e.what());
+    }
+
     if (vm.count("help")) return false;
-    po::notify(vm);
+    
+    try {
+        po::notify(vm);
+    } catch (const po::error& e) {
+        throw InterfaceError(e.what());
+    }
+    
     return true;
 }
 
