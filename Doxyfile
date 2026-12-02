@@ -1,0 +1,16 @@
+PROJECT_NAME           = "NetworkClient"
+PROJECT_NUMBER         = 1.0
+PROJECT_BRIEF          = "Клиент для обработки числовых векторов (Китаев 25ПИ1)"
+OUTPUT_DIRECTORY       = docs
+INPUT                  = src/
+OUTPUT_LANGUAGE        = Russian
+GENERATE_LATEX         = YES
+LATEX_OUTPUT           = latex
+GENERATE_HTML          = YES
+HTML_OUTPUT            = html
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = YES
+EXTRACT_STATIC         = YES
+FILE_PATTERNS          = *.cpp *.h
+RECURSIVE              = YES
+SORT_BRIEF_DOCS        = YES
