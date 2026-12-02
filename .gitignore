@@ -1,8 +1,7 @@
 build/
+docs/
 *.o
+*.a
 *.bin
-*.log
-Doxyfile.bak
-server_static
-*.bin
-*.log
+input.txt
+result.bin

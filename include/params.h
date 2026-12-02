@@ -1,11 +1,24 @@
+/**
+ * @file params.h
+ * @author Китаев С.С.
+ * @version 1.0
+ * @date 02.12.2026
+ * @copyright ИБСТ ПГУ
+ * @brief Структура параметров командной строки клиента
+ * @details Хранит все параметры, необходимые для работы клиента:
+ *          адрес и порт сервера, пути к входному/выходному файлам,
+ *          путь к файлу аутентификации.
+ */
 #pragma once
 #include <string>
-#include <cstdint>
 
+/**
+ * @brief Структура параметров клиента
+ */
 struct Params {
-    std::string address;
-    uint16_t    port = 33333;
-    std::string inputFile;
-    std::string outputFile;
-    std::string configFile;
+    std::string server_addr; ///< Сетевой адрес сервера (обязательный)
+    int server_port;         ///< Порт сервера (по умолчанию 33333)
+    std::string input_file;  ///< Входной текстовый файл с векторами
+    std::string output_file; ///< Выходной бинарный файл результатов
+    std::string auth_file;   ///< Файл с логином и паролем
 };
