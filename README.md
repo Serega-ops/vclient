@@ -13,3 +13,10 @@
     -o, --output   файл результатов (обязательный)
     -c, --config   файл ЛОГИН:user ПАРОЛЬ:P@ssW0rd (по умолчанию ~/.config/vclient.conf)
     -h, --help     справка
+
+## Генерация документации Doxygen
+
+### Установка зависимостей
+
+```bash
+sudo apt install -y doxygen texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-lang-cyrillic
