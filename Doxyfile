@@ -1,8 +1,8 @@
-PROJECT_NAME           = "NetworkClient"
+PROJECT_NAME           = "Vclient"
 PROJECT_NUMBER         = 1.0
 PROJECT_BRIEF          = "Клиент для обработки числовых векторов (Китаев 25ПИ1)"
 OUTPUT_DIRECTORY       = docs
-INPUT                  = src/
+INPUT                  = include src
 OUTPUT_LANGUAGE        = Russian
 GENERATE_LATEX         = YES
 LATEX_OUTPUT           = latex
