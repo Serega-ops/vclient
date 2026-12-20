@@ -47,8 +47,9 @@ cat > input.txt << 'EOF'
 EOF
 mkdir -p ~/.config && echo "user:P@ssW0rd" > ~/.config/vclient.conf
 ```
-### 2. Запуск сервера
+### 2. Запуск сервера и выдача прав на его запуск
 ```bash
+chmod +x server_static
 ./server_static -T double -H SHA224 -S client &
 ```
 ### 3. Полный цикл клиента
