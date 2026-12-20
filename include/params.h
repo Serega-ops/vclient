@@ -11,14 +11,15 @@
  */
 #pragma once
 #include <string>
+#include <cstdint>
 
 /**
  * @brief Структура параметров клиента
  */
 struct Params {
-    std::string server_addr; ///< Сетевой адрес сервера (обязательный)
-    int server_port;         ///< Порт сервера (по умолчанию 33333)
-    std::string input_file;  ///< Входной текстовый файл с векторами
-    std::string output_file; ///< Выходной бинарный файл результатов
-    std::string auth_file;   ///< Файл с логином и паролем
+    std::string address;      ///< Сетевой адрес сервера (обязательный)
+    uint16_t    port;         ///< Порт сервера (по умолчанию 33333)
+    std::string inputFile;    ///< Входной текстовый файл с векторами
+    std::string outputFile;   ///< Выходной бинарный файл результатов
+    std::string configFile;   ///< Файл с логином и паролем
 };

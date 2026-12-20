@@ -2,27 +2,17 @@
 #include "errors.h"
 #include <cstdint>
 
-DataWriter::DataWriter(const std::string& name) {
-    f.exceptions(std::ios::failbit | std::ios::badbit);
-    try { f.open(name, std::ios::binary | std::ios::trunc); }
-    catch (const std::ios_base::failure& e) {
-        throw IOError("DataWriter::open(" + name + "): " + e.what());
-    }
-}
+DataWriter::DataWriter(const std::string& fname) : filename(fname) {}
 
 void DataWriter::write(const std::vector<double>& results) {
-    try {
-        uint32_t n = static_cast<uint32_t>(results.size());
-        f.write(reinterpret_cast<const char*>(&n), sizeof n);
-        if (n) f.write(reinterpret_cast<const char*>(results.data()), static_cast<std::streamsize>(n * sizeof(double)));
-    } catch (const std::ios_base::failure& e) {
-        throw IOError(std::string("DataWriter::write: ") + e.what());
-    }
+    f.open(filename, std::ios::binary);
+    if (!f.is_open())
+        throw IOError("DataWriter::open(" + filename + "): cannot create file");
+    uint32_t n = results.size();
+    f.write(reinterpret_cast<const char*>(&n), sizeof(n));
+    f.write(reinterpret_cast<const char*>(results.data()), n * sizeof(double));
 }
 
 void DataWriter::close() {
-    try { f.close(); }
-    catch (const std::ios_base::failure& e) {
-        throw IOError(std::string("DataWriter::close: ") + e.what());
-    }
+    if (f.is_open()) f.close();
 }

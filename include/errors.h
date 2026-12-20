@@ -6,7 +6,8 @@
  * @copyright ИБСТ ПГУ
  * @brief Исключения для клиентского приложения
  * @details Содержит иерархию исключений для обработки ошибок
- *          чтения файлов, сетевых ошибок и ошибок аутентификации.
+ *          чтения файлов, сетевых ошибок, ошибок аутентификации
+ *          и ошибок разбора параметров командной строки.
  */
 #pragma once
 #include <stdexcept>
@@ -15,36 +16,39 @@
 /**
  * @brief Базовое исключение клиента
  */
-class ClientException : public std::runtime_error {
+class ProgramError : public std::runtime_error {
 public:
-    explicit ClientException(const std::string& msg) : std::runtime_error(msg) {}
+    explicit ProgramError(const std::string& msg) : std::runtime_error(msg) {}
 };
 
 /**
- * @brief Исключение ошибки чтения файла
+ * @brief Исключение ошибки чтения/записи файла
  */
-class FileReadException : public ClientException {
+class IOError : public ProgramError {
 public:
-    /**
-     * @brief Конструктор
-     * @param[in] filename Имя файла, при чтении которого произошла ошибка
-     * @param[in] detail Детали ошибки
-     */
-    FileReadException(const std::string& filename, const std::string& detail);
+    explicit IOError(const std::string& msg) : ProgramError(msg) {}
 };
 
 /**
  * @brief Исключение ошибки аутентификации
  */
-class AuthException : public ClientException {
+class AuthError : public ProgramError {
 public:
-    explicit AuthException(const std::string& msg) : ClientException(msg) {}
+    explicit AuthError(const std::string& msg) : ProgramError(msg) {}
+};
+
+/**
+ * @brief Исключение ошибки разбора параметров командной строки
+ */
+class InterfaceError : public ProgramError {
+public:
+    explicit InterfaceError(const std::string& msg) : ProgramError(msg) {}
 };
 
 /**
  * @brief Исключение сетевой ошибки
  */
-class NetworkException : public ClientException {
+class NetworkError : public ProgramError {
 public:
-    explicit NetworkException(const std::string& msg) : ClientException(msg) {}
+    explicit NetworkError(const std::string& msg) : ProgramError(msg) {}
 };

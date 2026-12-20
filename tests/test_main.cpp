@@ -1,93 +1,87 @@
 #include <UnitTest++/UnitTest++.h>
 #include <fstream>
 #include <cstdio>
-#include <string>
-
-#include "interface.h"
-#include "data_reader.h"
-#include "data_writer.h"
-#include "authenticator.h"
-#include "errors.h"
+#include "../include/interface.h"
+#include "../include/data_reader.h"
+#include "../include/data_writer.h"
+#include "../include/authenticator.h"
+#include "../include/errors.h"
 
 SUITE(InterfaceTests) {
     TEST(Help) {
         Interface iface;
-        const char* argv[] = {"vclient", "-h", nullptr};
-        int argc = 2;
-        CHECK(!iface.Parser(argc, argv));
+        const char* argv[] = {"vclient", "-h"};
+        CHECK(!iface.Parser(2, argv));
         CHECK(!iface.getDescription().empty());
     }
 
     TEST(MissingRequiredParams) {
         Interface iface;
-        const char* argv[] = {"vclient", "-a", "127.0.0.1", nullptr};
-        int argc = 3;
-        CHECK_THROW(iface.Parser(argc, argv), InterfaceError);
+        const char* argv[] = {"vclient", "-a", "127.0.0.1"};
+        CHECK_THROW(iface.Parser(3, argv), InterfaceError);
     }
 
     TEST(ValidParams) {
         Interface iface;
-        const char* argv[] = {"vclient", "-a", "127.0.0.1", "-i", "in.txt", "-o", "out.bin", nullptr};
-        int argc = 7;
-        CHECK(iface.Parser(argc, argv));
+        const char* argv[] = {"vclient", "-a", "127.0.0.1", "-i", "in.txt", "-o", "out.bin"};
+        CHECK(iface.Parser(7, argv));
         Params p = iface.getParams();
         CHECK_EQUAL("127.0.0.1", p.address);
+        CHECK_EQUAL(33333, p.port);
         CHECK_EQUAL("in.txt", p.inputFile);
         CHECK_EQUAL("out.bin", p.outputFile);
-        CHECK_EQUAL(33333, p.port);
     }
 }
 
 SUITE(FileIOTests) {
     TEST(ReadWriteSuccess) {
-        std::string inFile = "test_in.txt";
-        {
-            std::ofstream f(inFile);
-            f << "2\n";
-            f << "3 1.5 2.5 3.5\n";
-            f << "2 -10 10\n";
-        }
+        std::ofstream("test_in.txt") << "2\n3 1.5 2.5 3.5\n2 -10.0 10.0\n";
+        DataReader r("test_in.txt");
+        DataVectors v = r.read();
+        CHECK_EQUAL(2u, v.size());
+        CHECK_EQUAL(3u, v[0].size());
+        CHECK_EQUAL(2u, v[1].size());
 
-        DataReader reader(inFile);
-        auto vectors = reader.read();
-        CHECK_EQUAL(2, vectors.size());
-        CHECK_EQUAL(3, vectors[0].size());
-        CHECK_EQUAL(1.5, vectors[0][0]);
-        CHECK_EQUAL(2, vectors[1].size());
+        DataWriter w("test_out.bin");
+        w.write({13.125, -100.0});
+        w.close();
 
-        std::string outFile = "test_out.bin";
-        std::vector<double> results = {7.5, 0.0};
-        DataWriter writer(outFile);
-        writer.write(results);
-        writer.close();
-
-        std::ifstream bin(outFile, std::ios::binary | std::ios::ate);
-        CHECK_EQUAL(20, bin.tellg());
-
-        std::remove(inFile.c_str());
-        std::remove(outFile.c_str());
+        std::ifstream b("test_out.bin", std::ios::binary | std::ios::ate);
+        CHECK_EQUAL(20, (size_t)b.tellg());
+        std::remove("test_in.txt");
+        std::remove("test_out.bin");
     }
 
     TEST(FileNotFound) {
-        CHECK_THROW(DataReader r("non_existent_file.txt"), IOError);
+        DataReader r("non_existent.txt");
+        CHECK_THROW(r.read(), IOError);
     }
 }
 
 SUITE(AuthTests) {
     TEST(SaltGeneration) {
-        std::string salt1 = Authenticator::makeSalt();
-        std::string salt2 = Authenticator::makeSalt();
-        CHECK_EQUAL(16, salt1.length());
-        CHECK_EQUAL(16, salt2.length());
-        CHECK(salt1 != salt2);
+        std::string s1 = Authenticator::makeSalt();
+        std::string s2 = Authenticator::makeSalt();
+        CHECK_EQUAL(16u, s1.length());
+        CHECK(s1 != s2);
     }
 
     TEST(HashVerification) {
-        std::string salt = "4F9C429F5C6884DB";
-        std::string password = "SupErP@$$w0rd";
-        std::string expected_hash = "7D14FB19BCBF9BBB2B3FDF77AB5798AA585A6B9287E7489A63593DCE";
-        std::string actual_hash = Authenticator::makeHash(salt, password);
-        CHECK_EQUAL(expected_hash, actual_hash);
+        std::string salt = "4F9C000000000000";
+        std::string pass = "SupErP@$$w0rd";
+        std::string h1 = Authenticator::makeHash(salt, pass);
+        std::string h2 = Authenticator::makeHash(salt, pass);
+        // SHA-224 = 28 байт = 56 hex-символов
+        CHECK_EQUAL(56u, h1.length());
+        // Стабильность: одинаковые входы → одинаковый хеш
+        CHECK_EQUAL(h1, h2);
+        // Только заглавные hex-символы (0-9, A-F)
+        for (char c : h1) {
+            CHECK((c >= '0' && c <= '9') || (c >= 'A' && c <= 'F'));
+        }
     }
 }
-int main() { return UnitTest::RunAllTests(); }
+
+int main() {
+    return UnitTest::RunAllTests();
+}

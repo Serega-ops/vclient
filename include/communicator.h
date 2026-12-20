@@ -15,69 +15,39 @@
 #pragma once
 #include <string>
 #include <vector>
-#include <sys/socket.h>
-#include <netinet/in.h>
-#include "params.h"
+#include <cstdint>
 
 /**
  * @brief Класс сетевого взаимодействия клиента с сервером
  */
 class Communicator {
 private:
-    int socket_fd;                    ///< Дескриптор сокета
-    std::string server_addr;          ///< Адрес сервера
-    int server_port;                  ///< Порт сервера
-    std::unique_ptr<sockaddr_in> addr; ///< Адресная структура
+    int sock; ///< Дескриптор сокета
 
     /**
-     * @brief Создание сокета
-     * @throw std::system_error при ошибке создания сокета
-     */
-    void createSocket();
-
-    /**
-     * @brief Установка соединения с сервером
-     * @throw std::system_error при ошибке соединения
-     */
-    void connectToServer();
-
-    /**
-     * @brief Отправка текстовых данных
-     * @param[in] message Строка для отправки
-     * @throw std::system_error при ошибке отправки
-     */
-    void sendText(const std::string& message);
-
-    /**
-     * @brief Прием текстовых данных
-     * @return Принятая строка
-     * @throw std::system_error при ошибке приема
-     */
-    std::string receiveText();
-
-    /**
-     * @brief Отправка бинарных данных
+     * @brief Отправка всех байт
      * @param[in] data Указатель на данные
      * @param[in] size Размер данных в байтах
-     * @throw std::system_error при ошибке отправки
+     * @throw NetworkError при ошибке отправки
      */
-    void sendBinary(const void* data, size_t size);
+    void sendAll(const void* data, size_t size);
 
     /**
-     * @brief Прием бинарных данных
-     * @param[out] data Буфер для приема
+     * @brief Приём всех байт
+     * @param[out] data Буфер для приёма
      * @param[in] size Размер буфера в байтах
-     * @throw std::system_error при ошибке приема
+     * @throw NetworkError при ошибке приёма
      */
-    void receiveBinary(void* data, size_t size);
+    void recvAll(void* data, size_t size);
 
 public:
     /**
-     * @brief Конструктор
-     * @param[in] addr Адрес сервера
+     * @brief Конструктор, устанавливающий TCP-соединение
+     * @param[in] address Адрес сервера
      * @param[in] port Порт сервера
+     * @throw NetworkError при ошибке создания сокета или соединения
      */
-    Communicator(const std::string& addr, int port);
+    Communicator(const std::string& address, uint16_t port);
 
     /**
      * @brief Деструктор, закрывающий сокет
@@ -85,23 +55,50 @@ public:
     ~Communicator();
 
     /**
-     * @brief Выполнение аутентификации на сервере
-     * @param[in] login Логин пользователя
-     * @param[in] password Пароль пользователя
-     * @throw AuthException при неуспешной аутентификации
+     * @brief Отправка текстового сообщения
+     * @param[in] s Строка для отправки
+     * @throw NetworkError при ошибке отправки
      */
-    void authenticate(const std::string& login, const std::string& password);
+    void sendText(const std::string& s);
 
     /**
-     * @brief Передача векторов и получение результатов
-     * @param[in] vectors Матрица входных векторов
-     * @return Вектор результатов вычислений (double)
-     * @throw NetworkException при ошибках обмена данными
+     * @brief Приём текстового ответа
+     * @return Принятая строка
+     * @throw NetworkError при ошибке приёма
+     * @throw AuthError при получении строки «ERR»
      */
-    std::vector<double> exchangeData(const std::vector<std::vector<double>>& vectors);
+    std::string recvText();
 
     /**
-     * @brief Завершение соединения
+     * @brief Отправка 32-битного целого
+     * @param[in] v Значение для отправки
+     * @throw NetworkError при ошибке отправки
      */
-    void disconnect();
+    void sendU32(uint32_t v);
+
+    /**
+     * @brief Приём 32-битного целого
+     * @return Принятое значение
+     * @throw NetworkError при ошибке приёма
+     */
+    uint32_t recvU32();
+
+    /**
+     * @brief Отправка массива double
+     * @param[in] v Вектор значений
+     * @throw NetworkError при ошибке отправки
+     */
+    void sendDoubles(const std::vector<double>& v);
+
+    /**
+     * @brief Приём одного значения double
+     * @return Принятое значение
+     * @throw NetworkError при ошибке приёма
+     */
+    double recvDouble();
+
+    /**
+     * @brief Закрытие сокета
+     */
+    void close();
 };

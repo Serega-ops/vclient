@@ -5,3 +5,4 @@ docs/
 *.bin
 input.txt
 result.bin
+server_static

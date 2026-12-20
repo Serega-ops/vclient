@@ -12,13 +12,16 @@
 #pragma once
 #include <string>
 #include <vector>
-#include "params.h"
+#include <fstream>
+
+using DataVectors = std::vector<std::vector<double>>;
 
 /**
  * @brief Класс чтения входных данных
  */
 class DataReader {
 private:
+    std::ifstream f;    ///< Поток чтения файла
     std::string filename; ///< Путь к входному файлу
 
 public:
@@ -31,7 +34,7 @@ public:
     /**
      * @brief Чтение данных из файла
      * @return Вектор векторов double (матрица данных)
-     * @throw std::ios_base::failure если файл не найден или формат неверен
+     * @throw IOError если файл не найден или формат неверен
      */
-    std::vector<std::vector<double>> read();
+    DataVectors read();
 };

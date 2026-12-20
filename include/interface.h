@@ -6,17 +6,15 @@
  * @copyright ИБСТ ПГУ
  * @brief Модуль разбора параметров командной строки клиента
  * @details Реализует интерфейс командной строки с параметрами:
- *          -a/--address (адрес сервера, обязательный),
- *          -p/--port (порт, по умолчанию 33333),
- *          -i/--input (входной текстовый файл, обязательный),
- *          -o/--output (выходной бинарный файл, обязательный),
- *          -c/--config (файл аутентификации, по умолчанию ~/.config/vclient.conf),
+ *          -a/--address (обязательный), -p/--port (по умолчанию 33333),
+ *          -i/--input (обязательный), -o/--output (обязательный),
+ *          -c/--config (по умолчанию ~/.config/vclient.conf),
  *          -h/--help (справка).
  *          Использует библиотеку boost::program_options.
  */
 #pragma once
-#include <boost/program_options.hpp>
 #include <string>
+#include <boost/program_options.hpp>
 #include "params.h"
 
 namespace po = boost::program_options;
@@ -27,8 +25,8 @@ namespace po = boost::program_options;
 class Interface {
 private:
     po::options_description desc; ///< Описание допустимых опций
-    po::variables_map vm;         ///< Карта переменных после парсинга
-    Params params;                ///< Результаты парсинга
+    po::variables_map       vm;   ///< Карта переменных после парсинга
+    Params                  params; ///< Результаты парсинга
 
 public:
     /**
@@ -42,20 +40,19 @@ public:
      * @param[in] argc Количество аргументов
      * @param[in] argv Массив строк аргументов
      * @return true если разбор успешен, false если запрошена справка
-     * @throw po::required_option если отсутствует обязательный параметр
-     * @throw po::unknown_option если передан неизвестный параметр
+     * @throw InterfaceError если отсутствует обязательный параметр
      */
-    bool parse(int argc, const char** argv);
+    bool Parser(int argc, const char** argv);
 
     /**
      * @brief Получение строки справки
      * @return Строка с описанием всех параметров
      */
-    std::string getDescription() const;
+    std::string getDescription();
 
     /**
      * @brief Получение структуры параметров
      * @return Структура Params с заполненными полями
      */
-    Params getParams() const;
+    Params getParams();
 };

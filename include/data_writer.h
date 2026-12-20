@@ -12,12 +12,14 @@
 #pragma once
 #include <string>
 #include <vector>
+#include <fstream>
 
 /**
  * @brief Класс записи результатов в бинарный файл
  */
 class DataWriter {
 private:
+    std::ofstream f;    ///< Поток записи файла
     std::string filename; ///< Путь к выходному файлу
 
 public:
@@ -30,7 +32,12 @@ public:
     /**
      * @brief Запись результатов в файл
      * @param[in] results Вектор результатов типа double
-     * @throw std::ios_base::failure если файл не удалось создать/записать
+     * @throw IOError если файл не удалось создать/записать
      */
     void write(const std::vector<double>& results);
+
+    /**
+     * @brief Закрытие файла
+     */
+    void close();
 };
